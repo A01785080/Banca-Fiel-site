@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BancaFiel — Sistema Integrado de Créditos</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1e3c72;--primary-light:#2a5298;
+  --accent:#00d4ff;--accent-dark:#0099cc;
+  --success:#10b981;--warning:#f59e0b;--error:#ef4444;
+  --bg-dark:#0f172a;--bg-card:#1e293b;--bg-input:#334155;
+  --text-primary:#f1f5f9;--text-secondary:#94a3b8;--border:#334155;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,var(--bg-dark) 0%,#1a2332 100%);color:var(--text-primary);line-height:1.6;min-height:100vh}
+
+/* ── LOGIN ─────────────────────────────── */
+.login-container{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+.login-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:3rem;max-width:420px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.login-box h1{color:var(--accent);margin-bottom:.25rem;font-size:1.75rem;letter-spacing:-.5px}
+.login-box>p{color:var(--text-secondary);margin-bottom:2rem;font-size:.9rem}
+.login-form{display:flex;flex-direction:column;gap:1.25rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group label{color:var(--text-secondary);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{padding:.7rem 1rem;background:var(--bg-input);border:1px solid #475569;color:var(--text-primary);border-radius:6px;font-size:.95rem;transition:border-color .2s;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent)}
+.btn-login{padding:.875rem;background:var(--accent);color:var(--bg-dark);border:none;border-radius:6px;font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity .2s;letter-spacing:.3px}
+.btn-login:hover{opacity:.88}
+.demo-box{margin-top:1.75rem;padding:1rem 1.25rem;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:8px;font-size:.82rem;color:var(--text-secondary)}
+.demo-box p{margin-bottom:.5rem;font-weight:600;color:var(--text-primary)}
+.demo-box span{color:var(--accent);font-weight:600}
+
+/* ── HEADER ─────────────────────────────── */
+header{background:rgba(15,23,42,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.875rem 0;position:sticky;top:0;z-index:100}
+.header-container{max-width:1600px;margin:0 auto;padding:0 2rem;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.25rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:.6rem;letter-spacing:-.3px}
+.logo-mark{width:4px;height:18px;background:var(--accent);border-radius:2px}
+.header-right{display:flex;align-items:center;gap:1.5rem}
+.user-info{display:flex;align-items:center;gap:.75rem}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-size:.8rem;border:1px solid var(--accent)}
+.user-details p{font-size:.88rem}
+.user-details p:last-child{color:var(--text-secondary);font-size:.76rem}
+.btn-logout{padding:.4rem 1.1rem;background:transparent;color:var(--text-secondary);border:1px solid var(--border);border-radius:6px;font-weight:600;cursor:pointer;font-size:.82rem;transition:all .2s}
+.btn-logout:hover{border-color:var(--error);color:var(--error)}
+
+/* ── LAYOUT ─────────────────────────────── */
+.main-container{max-width:1600px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:220px 1fr;gap:2rem}
+.sidebar{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.5rem 0;height:fit-content;position:sticky;top:70px}
+.menu-section{padding:.5rem 0}
+.menu-title{font-size:.68rem;text-transform:uppercase;color:var(--text-secondary);padding:0 1.25rem;margin-bottom:.5rem;letter-spacing:1.2px;font-weight:700}
+.menu-item{display:block;width:100%;padding:.75rem 1.25rem;background:none;border:none;color:var(--text-secondary);cursor:pointer;text-align:left;font-size:.88rem;transition:all .2s;border-left:3px solid transparent}
+.menu-item:hover{color:var(--text-primary);background:rgba(255,255,255,.04)}
+.menu-item.active{color:var(--accent);background:rgba(0,212,255,.06);border-left-color:var(--accent)}
+.content-area{display:none}
+.content-area.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.content-header{margin-bottom:1.75rem}
+.content-header h1{font-size:1.6rem;margin-bottom:.25rem;color:var(--text-primary);font-weight:700;letter-spacing:-.5px}
+.content-header p{color:var(--text-secondary);font-size:.88rem}
+
+/* ── CARDS & GRIDS ─────────────────────────────── */
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.metric-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+.metric-label{color:var(--text-secondary);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;font-weight:600}
+.metric-value{font-size:2rem;font-weight:700;color:var(--text-primary);line-height:1}
+.metric-sub{font-size:.75rem;color:var(--text-secondary);margin-top:.4rem}
+.metric-sub.pos{color:var(--success)}
+.metric-sub.neg{color:var(--error)}
+
+/* ── FORM ─────────────────────────────── */
+.form-section{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.75rem;margin-bottom:1.5rem}
+.form-section h2{color:var(--text-primary);margin-bottom:1.25rem;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1rem}
+
+/* ── BUTTONS ─────────────────────────────── */
+.btn{padding:.75rem 1.75rem;border:none;border-radius:6px;font-weight:600;cursor:pointer;font-size:.88rem;transition:all .2s;letter-spacing:.2px}
+.btn-primary{background:var(--accent);color:var(--bg-dark)}
+.btn-primary:hover{opacity:.88}
+.btn-secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-secondary:hover{background:var(--accent);color:var(--bg-dark)}
+.btn-approve{background:var(--success);color:#fff;padding:.45rem 1rem;font-size:.82rem}
+.btn-reject{background:var(--error);color:#fff;padding:.45rem 1rem;font-size:.82rem}
+
+/* ── TABLE ─────────────────────────────── */
+.table-container{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+table{width:100%;border-collapse:collapse}
+thead{background:rgba(0,0,0,.2)}
+th{padding:.875rem 1rem;text-align:left;color:var(--text-secondary);font-weight:600;border-bottom:1px solid var(--border);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+td{padding:.875rem 1rem;border-bottom:1px solid rgba(71,85,105,.3);color:var(--text-secondary);font-size:.88rem}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:.3rem .75rem;border-radius:4px;font-weight:600;font-size:.76rem;letter-spacing:.3px}
+.status-pending{background:rgba(245,158,11,.12);color:var(--warning)}
+.status-approved{background:rgba(16,185,129,.12);color:var(--success)}
+.status-rejected{background:rgba(239,68,68,.12);color:var(--error)}
+
+/* ── MODAL ─────────────────────────────── */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.65);z-index:200;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:2rem;max-width:560px;width:90%;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.modal-header h2{color:var(--text-primary);font-size:1.1rem;font-weight:700}
+.close-modal{background:none;border:none;color:var(--text-secondary);font-size:1.4rem;cursor:pointer;line-height:1}
+.modal-body{margin-bottom:1.5rem;display:grid;gap:.75rem}
+.modal-row{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(71,85,105,.2);font-size:.88rem}
+.modal-row span:first-child{color:var(--text-secondary)}
+.modal-row span:last-child{color:var(--text-primary);font-weight:600}
+.modal-footer{display:flex;gap:.75rem;justify-content:flex-end}
+
+/* ── NOTIFICATION ─────────────────────────────── */
+.notification{position:fixed;top:80px;right:2rem;padding:.875rem 1.25rem;border-radius:6px;z-index:300;max-width:360px;font-size:.88rem;font-weight:600;animation:slideDown .25s ease}
+.notification.success{background:var(--success);color:#fff}
+.notification.error{background:var(--error);color:#fff}
+.notification.info{background:var(--accent);color:var(--bg-dark)}
+.notification.hidden{display:none}
+@keyframes slideDown{from{transform:translateY(-12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── FILTERS ─────────────────────────────── */
+.filters{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+.filter-group{display:flex;gap:.5rem;align-items:center}
+.filter-group label{color:var(--text-secondary);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.filter-group select{padding:.45rem .875rem;background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;font-size:.85rem;cursor:pointer}
+
+/* ── DOC UPLOAD ─────────────────────────────── */
+.doc-upload-section{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.75rem;margin-bottom:1.5rem}
+.doc-upload-section h2{color:var(--text-primary);margin-bottom:.25rem;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);padding-bottom:.75rem;margin-bottom:1rem}
+.doc-upload-section .section-desc{color:var(--text-secondary);font-size:.83rem;margin-bottom:1.25rem}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.doc-card{background:var(--bg-input);border:1px dashed var(--border);border-radius:8px;padding:1.1rem;display:flex;flex-direction:column;gap:.6rem;transition:border-color .2s}
+.doc-card:hover{border-color:#64748b}
+.doc-card.uploaded{border-style:solid;border-color:var(--success)}
+.doc-card-header{display:flex;align-items:center;gap:.6rem}
+.doc-icon-box{width:32px;height:32px;border-radius:6px;background:rgba(0,212,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.doc-icon-box svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:1.8}
+.doc-card.uploaded .doc-icon-box{background:rgba(16,185,129,.1)}
+.doc-card.uploaded .doc-icon-box svg{stroke:var(--success)}
+.doc-name{font-weight:600;color:var(--text-primary);font-size:.85rem}
+.doc-required{font-size:.72rem;color:var(--error);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.doc-optional{font-size:.72rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px}
+.doc-file-label{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem .875rem;background:transparent;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--text-secondary);transition:all .2s;width:100%}
+.doc-file-label:hover{border-color:var(--accent);color:var(--accent)}
+.doc-file-label input[type="file"]{display:none}
+.doc-status{font-size:.78rem;color:var(--text-secondary);min-height:18px}
+.doc-status.ok{color:var(--success)}
+.doc-notice{margin-top:1.25rem;padding:.875rem 1rem;background:rgba(0,212,255,.04);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:.8rem;color:var(--text-secondary)}
+
+/* ── CUENTAS ─────────────────────────────── */
+.account-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+.account-card .metric-value{font-size:1.6rem}
+
+/* ── PANEL INTELIGENCIA OPERATIVA ─────────────────────────────── */
+.live-indicator{display:inline-flex;align-items:center;gap:.4rem;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:20px;padding:.2rem .7rem;font-size:.72rem;font-weight:700;color:var(--success);letter-spacing:.5px;vertical-align:middle;margin-left:.75rem}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse-dot 1.6s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ROI banner */
+.roi-banner{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:0;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:1.5rem;overflow:hidden}
+.roi-item{padding:1.25rem 1.75rem;text-align:center}
+.roi-divider{background:var(--border)}
+.roi-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);font-weight:700;margin-bottom:.5rem}
+.roi-value{font-size:1.9rem;font-weight:800;color:var(--text-primary);font-variant-numeric:tabular-nums;line-height:1}
+.roi-value.accent{color:var(--accent)}
+.roi-value.green{color:var(--success)}
+.roi-value.yellow{color:var(--warning)}
+.roi-sublabel{font-size:.7rem;color:var(--text-secondary);margin-top:.35rem}
+
+/* Intel 2-col grid */
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+.intel-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1.5rem}
+.intel-card.wide{grid-column:1/-1}
+.intel-card-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--text-secondary);font-weight:700;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+
+/* Scoring table */
+.score-table{width:100%;border-collapse:collapse;font-size:.83rem}
+.score-table th{padding:.5rem .75rem;color:var(--text-secondary);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);text-align:left}
+.score-table td{padding:.6rem .75rem;border-bottom:1px solid rgba(71,85,105,.2);color:var(--text-primary)}
+.score-table tr:last-child td{border-bottom:none}
+.risk-pill{display:inline-block;padding:.2rem .6rem;border-radius:3px;font-size:.72rem;font-weight:700;letter-spacing:.3px}
+.risk-low{background:rgba(16,185,129,.12);color:var(--success)}
+.risk-med{background:rgba(245,158,11,.12);color:var(--warning)}
+.risk-high{background:rgba(239,68,68,.12);color:var(--error)}
+.score-bar-wrap{width:64px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:4px}
+.score-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text-secondary);font-size:.85rem}
+
+/* Funnel */
+.funnel-rows{display:flex;flex-direction:column;gap:.6rem}
+.funnel-row{display:flex;align-items:center;gap:.75rem}
+.funnel-lbl{width:100px;font-size:.78rem;color:var(--text-secondary);text-align:right;flex-shrink:0}
+.funnel-track{flex:1;height:26px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden}
+.funnel-fill{height:100%;border-radius:4px;transition:width .8s ease;display:flex;align-items:center;padding-left:.6rem;font-size:.75rem;font-weight:700;color:var(--bg-dark);white-space:nowrap;min-width:2rem}
+.funnel-num{width:48px;text-align:right;font-size:.82rem;font-weight:700;color:var(--text-primary);flex-shrink:0}
+
+/* Heatmap */
+.heatmap-outer{overflow-x:auto}
+.heatmap-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;min-width:480px}
+.heatmap-col{display:flex;flex-direction:column;gap:3px;align-items:center}
+.hmap-cell{width:100%;aspect-ratio:1;border-radius:3px;position:relative;cursor:default;transition:transform .15s}
+.hmap-cell:hover{transform:scale(1.15);z-index:5}
+.hmap-cell:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#0f172a;color:var(--text-primary);padding:3px 8px;border-radius:4px;font-size:.68rem;white-space:nowrap;z-index:10;border:1px solid var(--border);pointer-events:none}
+.hmap-lbl{font-size:.6rem;color:var(--text-secondary);margin-top:2px}
+.heatmap-legend{display:flex;align-items:center;gap:.5rem;margin-top:.875rem;font-size:.72rem;color:var(--text-secondary)}
+.heatmap-legend-bar{flex:1;height:6px;border-radius:3px;background:linear-gradient(to right,rgba(0,212,255,.04),rgba(0,212,255,.9))}
+
+/* Simulador */
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.sim-result-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem;background:rgba(255,255,255,.03);border-radius:6px;margin-bottom:.5rem;border-left:3px solid var(--border)}
+.sim-result-row.accent{border-left-color:var(--accent)}
+.sim-result-row.green{border-left-color:var(--success)}
+.sim-result-row.yellow{border-left-color:var(--warning)}
+.sim-result-label{font-size:.85rem;color:var(--text-secondary);font-weight:500}
+.sim-result-val{font-size:1.1rem;font-weight:700;color:var(--text-primary)}
+
+/* Responsive */
+@media(max-width:1024px){.main-container{grid-template-columns:1fr}.sidebar{position:static}.intel-grid{grid-template-columns:1fr}.intel-card.wide{grid-column:auto}.sim-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.header-container{flex-direction:column;gap:1rem}.main-container{padding:1rem}.dashboard-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.roi-banner{grid-template-columns:1fr}.roi-divider{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ LOGIN -->
+<div id="loginScreen" class="login-container">
+  <div class="login-box">
+    <h1>BancaFiel</h1>
+    <p>Sistema Integrado de Créditos</p>
+    <div class="login-form">
+      <div class="form-group">
+        <label>Tipo de Usuario</label>
+        <select id="tipoUsuario">
+          <option value="">Seleccionar...</option>
+          <option value="cliente">Cliente</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Correo Electrónico</label>
+        <input type="email" id="email" placeholder="correo@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="password" placeholder="••••••••">
+      </div>
+      <button class="btn-login" onclick="handleLogin()">Ingresar</button>
+    </div>
+    <div class="demo-box">
+      <p>Credenciales de Demostración</p>
+      <div><span>Cliente:</span> cliente@email.com / 123456</div>
+      <div><span>Administrador:</span> admin@email.com / 123456</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ APP -->
+<div id="appScreen" style="display:none">
+  <header>
+    <div class="header-container">
+      <div class="logo"><div class="logo-mark"></div>BancaFiel</div>
+      <div class="header-right">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">JC</div>
+          <div class="user-details">
+            <p id="userName">Usuario</p>
+            <p id="userRole">Rol</p>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main id="mainContent">
+
+      <!-- ─── CLIENTE: Panel Principal ─── -->
+      <div id="cliente-dashboard" class="content-area">
+        <div class="content-header">
+          <h1>Panel Principal</h1>
+          <p>Resumen de mis solicitudes de crédito</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="metric-card"><p class="metric-label">Mis Solicitudes</p><p class="metric-value" id="cli-total">0</p></div>
+          <div class="metric-card"><p class="metric-label">Aprobadas</p><p class="metric-value" id="cli-aprobadas">0</p></div>
+          <div class="metric-card"><p class="metric-label">En Revisión</p><p class="metric-value" id="cli-pendientes">0</p></div>
+          <div class="metric-card"><p class="metric-label">Rechazadas</p><p class="metric-value" id="cli-rechazadas">0</p></div>
+        </div>
+      </div>
+
+      <!-- ─── CLIENTE: Mis Cuentas ─── -->
+      <div id="cliente-cuentas" class="content-area">
+        <div class="content-header"><h1>Mis Cuentas</h1><p>Consulta el saldo de tus cuentas bancarias</p></div>
+        <div class="dashboard-grid" style="margin-bottom:1.5rem">
+          <div class="metric-card" style="grid-column:1/-1"><p class="metric-label">Saldo Consolidado</p><p class="metric-value">$125,450.50</p><p class="metric-sub pos">Actualizado hoy</p></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="account-card"><p class="metric-label">Cuenta Corriente</p><p class="metric-value">$45,230.75</p><p class="metric-sub" style="margin-top:.5rem">Cuenta: **** **** 9012</p><button class="btn btn-secondary" style="width:100%;margin-top:1rem;font-size:.8rem;padding:.5rem">Ver Movimientos</button></div>
+          <div class="account-card"><p class="metric-label">Cuenta de Ahorros</p><p class="metric-value">$80,219.75</p><p class="metric-sub" style="margin-top:.5rem">Cuenta: **** **** 1098</p><button class="btn btn-secondary" style="width:100%;margin-top:1rem;font-size:.8rem;padding:.5rem">Ver Movimientos</button></div>
+        </div>
+        <div class="table-container" style="margin-top:1.5rem">
+          <table><thead><tr><th>Fecha</th><th>Descripción</th><th>Monto</th><th>Tipo</th></tr></thead>
+          <tbody>
+            <tr><td>Hoy, 14:30</td><td>Transferencia a Juan Díaz</td><td>-$2,500.00</td><td><span class="status-badge status-rejected">Salida</span></td></tr>
+            <tr><td>Ayer, 09:15</td><td>Depósito por nómina</td><td>+$5,200.00</td><td><span class="status-badge status-approved">Entrada</span></td></tr>
+            <tr><td>22 may, 16:45</td><td>Pago de servicios</td><td>-$1,850.00</td><td><span class="status-badge status-rejected">Salida</span></td></tr>
+            <tr><td>21 may, 11:20</td><td>Retiro en cajero</td><td>-$3,000.00</td><td><span class="status-badge status-rejected">Salida</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- ─── CLIENTE: Simulador ─── -->
+      <div id="cliente-simulador" class="content-area">
+        <div class="content-header"><h1>Simulador de Crédito</h1><p>Calcula el costo antes de solicitar</p></div>
+        <div class="sim-grid">
+          <div class="form-section">
+            <h2>Parámetros</h2>
+            <div class="form-group" style="margin-bottom:1.25rem">
+              <label>Monto del Crédito (MXN)</label>
+              <input type="range" id="sim-monto" min="10000" max="1000000" step="10000" value="100000" oninput="updateSimulator()">
+              <div style="text-align:right;color:var(--accent);font-weight:700;font-size:.95rem;margin-top:.25rem">$<span id="sim-monto-d">100,000</span></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.25rem">
+              <label>Plazo (Meses)</label>
+              <input type="range" id="sim-plazo" min="6" max="120" step="1" value="36" oninput="updateSimulator()">
+              <div style="text-align:right;color:var(--accent);font-weight:700;font-size:.95rem;margin-top:.25rem"><span id="sim-plazo-d">36</span> meses</div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.25rem">
+              <label>Tasa de Interés Anual (%)</label>
+              <input type="range" id="sim-tasa" min="5" max="30" step="0.5" value="12.5" oninput="updateSimulator()">
+              <div style="text-align:right;color:var(--accent);font-weight:700;font-size:.95rem;margin-top:.25rem"><span id="sim-tasa-d">12.5</span>%</div>
+            </div>
+            <div class="form-group">
+              <label>Comisión de Apertura (%)</label>
+              <input type="range" id="sim-comision" min="0" max="5" step="0.1" value="2" oninput="updateSimulator()">
+              <div style="text-align:right;color:var(--accent);font-weight:700;font-size:.95rem;margin-top:.25rem"><span id="sim-comision-d">2.0</span>%</div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h2>Resultados</h2>
+            <div class="sim-result-row accent"><span class="sim-result-label">Monto Solicitado</span><span class="sim-result-val">$<span id="r-monto">100,000</span></span></div>
+            <div class="sim-result-row accent"><span class="sim-result-label">Comisión de Apertura</span><span class="sim-result-val">$<span id="r-comision">2,000</span></span></div>
+            <div class="sim-result-row accent"><span class="sim-result-label">Total a Financiar</span><span class="sim-result-val">$<span id="r-total">102,000</span></span></div>
+            <div class="sim-result-row green"><span class="sim-result-label">Pago Mensual</span><span class="sim-result-val" style="color:var(--success)">$<span id="r-pago">3,085</span></span></div>
+            <div class="sim-result-row accent"><span class="sim-result-label">Interés Total</span><span class="sim-result-val">$<span id="r-interes">12,500</span></span></div>
+            <div class="sim-result-row yellow"><span class="sim-result-label">Costo Total del Crédito</span><span class="sim-result-val" style="color:var(--warning)">$<span id="r-costo">114,500</span></span></div>
+            <div style="margin-top:1rem;padding:.875rem 1rem;background:rgba(0,212,255,.04);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:.82rem;color:var(--text-secondary)">
+              <strong style="color:var(--text-primary)">Recomendación: </strong><span id="r-consejo">Ajusta los parámetros para encontrar la mejor opción.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── CLIENTE: Nueva Solicitud ─── -->
+      <div id="cliente-solicitud" class="content-area">
+        <div class="content-header"><h1>Nueva Solicitud</h1><p>Complete el formulario para iniciar su solicitud de crédito</p></div>
+
+        <div class="form-section" id="solicitudForm">
+          <h2>Información Personal</h2>
+          <div class="form-row">
+            <div class="form-group"><label>Nombre Completo</label><input type="text" id="form-nombre"></div>
+            <div class="form-group"><label>Teléfono</label><input type="tel" id="form-telefono"></div>
+          </div>
+          <h2 style="margin-top:1.25rem">Información Financiera</h2>
+          <div class="form-row">
+            <div class="form-group"><label>Tipo de Crédito</label>
+              <select id="form-tipo">
+                <option value="personal">Préstamo Personal</option>
+                <option value="automotriz">Crédito Automotriz</option>
+                <option value="hipotecario">Crédito Hipotecario</option>
+                <option value="tarjeta">Tarjeta de Crédito</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Monto Solicitado (MXN)</label><input type="number" id="form-monto" min="1000" placeholder="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Plazo</label>
+              <select id="form-plazo">
+                <option value="12">12 meses</option>
+                <option value="24">24 meses</option>
+                <option value="36">36 meses</option>
+                <option value="48">48 meses</option>
+                <option value="60">60 meses</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Ingreso Mensual (MXN)</label><input type="number" id="form-ingreso" min="0" placeholder="0"></div>
+          </div>
+        </div>
+
+        <div class="doc-upload-section">
+          <h2>Documentación de Soporte</h2>
+          <p class="section-desc">Adjunte los documentos requeridos para respaldar la información ingresada. Formatos aceptados: PDF, JPG, PNG (máx. 5 MB por archivo).</p>
+          <div class="doc-grid">
+            <div class="doc-card" id="card-ine">
+              <div class="doc-card-header">
+                <div class="doc-icon-box"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg></div>
+                <div><div class="doc-name">Identificación Oficial</div><div class="doc-required">Obligatorio</div></div>
+              </div>
+              <label class="doc-file-label">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(this,'card-ine','st-ine')"></label>
+              <div class="doc-status" id="st-ine">Sin archivo seleccionado</div>
+            </div>
+            <div class="doc-card" id="card-dom">
+              <div class="doc-card-header">
+                <div class="doc-icon-box"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                <div><div class="doc-name">Comprobante de Domicilio</div><div class="doc-required">Obligatorio</div></div>
+              </div>
+              <label class="doc-file-label">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(this,'card-dom','st-dom')"></label>
+              <div class="doc-status" id="st-dom">Sin archivo seleccionado</div>
+            </div>
+            <div class="doc-card" id="card-ing">
+              <div class="doc-card-header">
+                <div class="doc-icon-box"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+                <div><div class="doc-name">Comprobante de Ingresos</div><div class="doc-required">Obligatorio</div></div>
+              </div>
+              <label class="doc-file-label">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(this,'card-ing','st-ing')"></label>
+              <div class="doc-status" id="st-ing">Sin archivo seleccionado</div>
+            </div>
+            <div class="doc-card" id="card-edo">
+              <div class="doc-card-header">
+                <div class="doc-icon-box"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                <div><div class="doc-name">Estado de Cuenta</div><div class="doc-optional">Opcional · 3 meses recientes</div></div>
+              </div>
+              <label class="doc-file-label">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(this,'card-edo','st-edo')"></label>
+              <div class="doc-status" id="st-edo">Sin archivo seleccionado</div>
+            </div>
+            <div class="doc-card" id="card-curp">
+              <div class="doc-card-header">
+                <div class="doc-icon-box"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div><div class="doc-name">CURP / RFC</div><div class="doc-optional">Opcional</div></div>
+              </div>
+              <label class="doc-file-label">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(this,'card-curp','st-curp')"></label>
+              <div class="doc-status" id="st-curp">Sin archivo seleccionado</div>
+            </div>
+            <div class="doc-card" id="card-adi">
+              <div class="doc-card-header">
+                <div class="doc-icon-box"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                <div><div class="doc-name">Documento Adicional</div><div class="doc-optional">Opcional</div></div>
+              </div>
+              <label class="doc-file-label">Seleccionar archivo<input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(this,'card-adi','st-adi')"></label>
+              <div class="doc-status" id="st-adi">Sin archivo seleccionado</div>
+            </div>
+          </div>
+          <div class="doc-notice">Nota: Los documentos son de referencia para verificar la información ingresada. La resolución de su solicitud es independiente a esta carga.</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitSolicitud()" style="width:100%;padding:1rem;font-size:.95rem">Enviar Solicitud</button>
+      </div>
+
+      <!-- ─── CLIENTE: Mis Solicitudes ─── -->
+      <div id="cliente-solicitudes" class="content-area">
+        <div class="content-header"><h1>Mis Solicitudes</h1><p>Historial de solicitudes de crédito</p></div>
+        <div class="table-container">
+          <table><thead><tr><th>ID</th><th>Tipo</th><th>Monto</th><th>Estado</th><th>Fecha</th></tr></thead>
+          <tbody id="cli-sol-body"><tr><td colspan="5" style="text-align:center">Sin solicitudes registradas</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- ─── ADMIN: Inteligencia Operativa ─── -->
+      <div id="admin-dashboard" class="content-area">
+        <div class="content-header">
+          <h1>Inteligencia Operativa <span class="live-indicator"><span class="live-dot"></span>EN VIVO</span></h1>
+          <p>Centro de control y análisis en tiempo real</p>
+        </div>
+
+        <!-- Solicitudes procesadas -->
+        <div class="roi-banner" style="grid-template-columns:1fr">
+          <div class="roi-item">
+            <p class="roi-label">Solicitudes Procesadas Hoy</p>
+            <p class="roi-value accent" id="roi-procesadas">500</p>
+            <p class="roi-sublabel">Capacidad manual estimada: ~70 / día</p>
+          </div>
+        </div>
+
+        <!-- Métricas base -->
+        <div class="dashboard-grid">
+          <div class="metric-card"><p class="metric-label">Total Solicitudes</p><p class="metric-value" id="admin-total">0</p><p class="metric-sub" id="admin-total-sub"></p></div>
+          <div class="metric-card"><p class="metric-label">Pendientes</p><p class="metric-value" id="admin-pendientes">0</p></div>
+          <div class="metric-card"><p class="metric-label">Aprobadas</p><p class="metric-value" id="admin-aprobadas">0</p></div>
+          <div class="metric-card"><p class="metric-label">Rechazadas</p><p class="metric-value" id="admin-rechazadas">0</p></div>
+          <div class="metric-card"><p class="metric-label">Monto Aprobado</p><p class="metric-value" id="admin-monto" style="font-size:1.6rem">$0</p></div>
+          <div class="metric-card"><p class="metric-label">Tasa de Aprobación</p><p class="metric-value" id="admin-tasa">0%</p></div>
+        </div>
+
+        <!-- Intel grid -->
+        <div class="intel-grid">
+
+          <!-- Scoring de riesgo -->
+          <div class="intel-card">
+            <p class="intel-card-title">Motor de Scoring — Riesgo por Solicitud</p>
+            <div id="risk-wrap">
+              <div class="empty-state">Las solicitudes aparecerán aquí con su nivel de riesgo calculado automáticamente al ser enviadas por el cliente.</div>
+            </div>
+          </div>
+
+          <!-- Embudo -->
+          <div class="intel-card">
+            <p class="intel-card-title">Embudo de Conversión</p>
+            <div class="funnel-rows">
+              <div class="funnel-row"><span class="funnel-lbl">Recibidas</span><div class="funnel-track"><div class="funnel-fill" id="ff-recibidas" style="width:100%;background:linear-gradient(90deg,#00d4ff,#0099cc)"></div></div><span class="funnel-num" id="fn-recibidas">500</span></div>
+              <div class="funnel-row"><span class="funnel-lbl">Procesadas</span><div class="funnel-track"><div class="funnel-fill" id="ff-procesadas" style="width:97%;background:linear-gradient(90deg,#2a5298,#1e3c72)"></div></div><span class="funnel-num" id="fn-procesadas">485</span></div>
+              <div class="funnel-row"><span class="funnel-lbl">En revisión</span><div class="funnel-track"><div class="funnel-fill" id="ff-revision" style="width:30%;background:linear-gradient(90deg,#f59e0b,#d97706)"></div></div><span class="funnel-num" id="fn-revision">0</span></div>
+              <div class="funnel-row"><span class="funnel-lbl">Aprobadas</span><div class="funnel-track"><div class="funnel-fill" id="ff-aprobadas" style="width:62%;background:linear-gradient(90deg,#10b981,#059669)"></div></div><span class="funnel-num" id="fn-aprobadas">310</span></div>
+              <div class="funnel-row"><span class="funnel-lbl">Rechazadas</span><div class="funnel-track"><div class="funnel-fill" id="ff-rechazadas" style="width:15%;background:linear-gradient(90deg,#ef4444,#dc2626)"></div></div><span class="funnel-num" id="fn-rechazadas">175</span></div>
+            </div>
+            <p style="font-size:.7rem;color:var(--text-secondary);margin-top:1rem">Base: 500 solicitudes/día de capacidad operativa. Se actualiza con cada solicitud ingresada.</p>
+          </div>
+
+          <!-- Mapa de calor -->
+          <div class="intel-card wide">
+            <p class="intel-card-title">Volumen de Solicitudes por Hora — Mapa de Calor Semanal</p>
+            <p style="font-size:.75rem;color:var(--text-secondary);margin-bottom:1rem">Identifica horas pico para asignación eficiente de recursos operativos</p>
+            <div class="heatmap-outer"><div class="heatmap-grid" id="heatmap-grid"></div></div>
+            <div class="heatmap-legend"><span>Menor volumen</span><div class="heatmap-legend-bar"></div><span>Mayor volumen</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ─── ADMIN: Gestión Solicitudes ─── -->
+      <div id="admin-solicitudes" class="content-area">
+        <div class="content-header"><h1>Gestión de Solicitudes</h1><p>Revisión y resolución de solicitudes recibidas</p></div>
+        <div class="filters">
+          <div class="filter-group">
+            <label>Estado</label>
+            <select id="admin-filter" onchange="cargarSolicitudesAdmin()">
+              <option value="">Todos</option>
+              <option value="pending">Pendiente</option>
+              <option value="approved">Aprobado</option>
+              <option value="rejected">Rechazado</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table><thead><tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Monto</th><th>Riesgo</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="admin-sol-body"><tr><td colspan="7" style="text-align:center">Cargando...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- ─── ADMIN: Clientes ─── -->
+      <div id="admin-clientes" class="content-area">
+        <div class="content-header"><h1>Base de Datos de Clientes</h1><p>Clientes con solicitudes registradas en el sistema</p></div>
+        <div class="table-container">
+          <table><thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Solicitudes</th><th>Aprobadas</th><th>Monto Total</th></tr></thead>
+          <tbody id="admin-cli-body"><tr><td colspan="6" style="text-align:center">Cargando...</td></tr></tbody></table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="solicitudModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Detalle de Solicitud</h2>
+      <button class="close-modal" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div id="notification" class="notification hidden"></div>
+
+<!-- ═══════════════════════════════════════════════════════ SCRIPTS -->
+<script>
+// ─── BASE DE DATOS ───────────────────────────────────
+let db = {
+  solicitudes: [],
+  counter: 1000
+};
+let currentUser = null;
+
+// ─── MAPA DE CALOR (7 días × 12 horas: 8am-7pm) ─────
+const HM_DATA = [
+  // L   M   X   J   V   S   D
+  [  8, 12, 15, 11,  9,  4,  2], // 08h
+  [ 22, 30, 28, 25, 20,  8,  3], // 09h
+  [ 40, 55, 48, 52, 38, 15,  5], // 10h
+  [ 65, 80, 72, 75, 60, 22,  8], // 11h
+  [ 58, 70, 68, 65, 55, 28, 10], // 12h
+  [ 35, 42, 40, 38, 45, 20,  7], // 13h
+  [ 50, 65, 60, 62, 70, 18,  6], // 14h
+  [ 72, 85, 78, 80, 88, 12,  4], // 15h
+  [ 60, 75, 65, 70, 75, 10,  3], // 16h
+  [ 45, 55, 50, 52, 60,  8,  2], // 17h
+  [ 25, 30, 28, 26, 35,  5,  1], // 18h
+  [ 10, 12, 10, 11, 20,  3,  1], // 19h
+];
+const HM_HORAS = ['08h','09h','10h','11h','12h','13h','14h','15h','16h','17h','18h','19h'];
+const HM_DIAS  = ['L','M','X','J','V','S','D'];
+
+// ─── AUTENTICACIÓN ───────────────────────────────────
+function handleLogin() {
+  const tipo  = document.getElementById('tipoUsuario').value;
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('password').value;
+
+  const ok = (email === 'cliente@email.com' && pass === '123456' && tipo === 'cliente') ||
+             (email === 'admin@email.com'   && pass === '123456' && tipo === 'admin');
+
+  if (!ok) { showNotification('Credenciales incorrectas', 'error'); return; }
+
+  currentUser = {
+    email, tipo,
+    nombre: tipo === 'cliente' ? 'Juan Cliente' : 'Administrador del Sistema',
+    avatar: tipo === 'cliente' ? 'JC' : 'AS'
+  };
+  mostrarApp();
+}
+
+function handleLogout() {
+  currentUser = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('email').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('tipoUsuario').value = '';
+}
+
+// ─── UI ───────────────────────────────────
+function mostrarApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('userName').textContent = currentUser.nombre;
+  document.getElementById('userRole').textContent  = currentUser.tipo === 'cliente' ? 'Cliente' : 'Administrador';
+  document.getElementById('userAvatar').textContent = currentUser.avatar;
+  generarMenu();
+
+  if (currentUser.tipo === 'cliente') {
+    switchContent('cliente-dashboard');
+    cargarDatosCliente();
+    setTimeout(updateSimulator, 100);
+  } else {
+    switchContent('admin-dashboard');
+    cargarDatosAdmin();
+    renderIntelPanel();
+  }
+}
+
+function generarMenu() {
+  const s = document.getElementById('sidebar');
+  if (currentUser.tipo === 'cliente') {
+    s.innerHTML = `
+      <div class="menu-section">
+        <p class="menu-title">Mi Cuenta</p>
+        <button class="menu-item active" onclick="switchContent('cliente-dashboard',this)">Panel Principal</button>
+        <button class="menu-item" onclick="switchContent('cliente-cuentas',this)">Mis Cuentas</button>
+      </div>
+      <div class="menu-section">
+        <p class="menu-title">Créditos</p>
+        <button class="menu-item" onclick="switchContent('cliente-solicitud',this)">Nueva Solicitud</button>
+        <button class="menu-item" onclick="switchContent('cliente-simulador',this)">Simulador</button>
+        <button class="menu-item" onclick="switchContent('cliente-solicitudes',this)">Mis Solicitudes</button>
+      </div>`;
+  } else {
+    s.innerHTML = `
+      <div class="menu-section">
+        <p class="menu-title">Operaciones</p>
+        <button class="menu-item active" onclick="switchContent('admin-dashboard',this)">Inteligencia Operativa</button>
+        <button class="menu-item" onclick="switchContent('admin-solicitudes',this)">Solicitudes</button>
+        <button class="menu-item" onclick="switchContent('admin-clientes',this)">Clientes</button>
+      </div>`;
+  }
+}
+
+function switchContent(id, btn) {
+  document.querySelectorAll('.content-area').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) {
+    document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  if (id === 'admin-solicitudes')  cargarSolicitudesAdmin();
+  if (id === 'admin-clientes')     cargarClientesAdmin();
+  if (id === 'admin-dashboard')  { cargarDatosAdmin(); renderIntelPanel(); }
+  if (id === 'cliente-solicitudes') cargarSolicitudesCliente();
+}
+
+// ─── CLIENTE ───────────────────────────────────
+function submitSolicitud() {
+  const nombre  = document.getElementById('form-nombre').value.trim();
+  const tel     = document.getElementById('form-telefono').value.trim();
+  const monto   = parseFloat(document.getElementById('form-monto').value);
+  const ingreso = parseFloat(document.getElementById('form-ingreso').value);
+  const plazo   = parseInt(document.getElementById('form-plazo').value);
+  const tipo    = document.getElementById('form-tipo').value;
+
+  if (!nombre || !tel || !monto || !ingreso) {
+    showNotification('Complete todos los campos requeridos', 'error'); return;
+  }
+
+  const ratio = (monto / plazo) / ingreso;
+  // Estado alineado con calcRiesgo: Bajo(<30%) = aprobado, Medio(30-50%) = pendiente, Alto(>50%) = rechazado
+  const nivelRiesgo = ratio < 0.30 ? 'Bajo' : ratio < 0.50 ? 'Medio' : 'Alto';
+  const estado = nivelRiesgo === 'Bajo' ? 'approved' : nivelRiesgo === 'Medio' ? 'pending' : 'rejected';
+  const evaluacionTexto = {
+    approved: 'Aprobado automaticamente — riesgo bajo',
+    pending:  'En revision manual — riesgo moderado',
+    rejected: 'Rechazado — ratio deuda/ingreso elevado'
+  }[estado];
+
+  const sol = {
+    id: 'SOL-' + (db.counter++),
+    cliente: currentUser.email, nombre, telefono: tel,
+    tipo, monto, plazo, ingreso, estado, ratio,
+    fecha: new Date().toLocaleString('es-MX'),
+    evaluacion: evaluacionTexto
+  };
+
+  db.solicitudes.push(sol);
+
+  // Limpiar form
+  ['form-nombre','form-telefono','form-monto','form-ingreso'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('form-tipo').value  = 'personal';
+  document.getElementById('form-plazo').value = '12';
+
+  const msgEstado = estado === 'approved' ? 'Aprobada' : estado === 'pending' ? 'En revision — se notificara el resultado' : 'No aprobada';
+  showNotification(`Solicitud ${sol.id} — ${msgEstado}`, estado === 'rejected' ? 'error' : 'success');
+  cargarDatosCliente();
+  setTimeout(() => switchContent('cliente-solicitudes', null), 1200);
+}
+
+function cargarDatosCliente() {
+  const sols = db.solicitudes.filter(s => s.cliente === currentUser.email);
+  document.getElementById('cli-total').textContent      = sols.length;
+  document.getElementById('cli-aprobadas').textContent  = sols.filter(s => s.estado === 'approved').length;
+  document.getElementById('cli-pendientes').textContent = sols.filter(s => s.estado === 'pending').length;
+  document.getElementById('cli-rechazadas').textContent = sols.filter(s => s.estado === 'rejected').length;
+}
+
+function cargarSolicitudesCliente() {
+  const tbody = document.getElementById('cli-sol-body');
+  const sols  = db.solicitudes.filter(s => s.cliente === currentUser.email);
+  if (!sols.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">Sin solicitudes registradas</td></tr>'; return; }
+  tbody.innerHTML = sols.map(s => `
+    <tr>
+      <td><strong style="color:var(--accent)">${s.id}</strong></td>
+      <td>${{personal:'Personal',automotriz:'Automotriz',hipotecario:'Hipotecario',tarjeta:'Tarjeta'}[s.tipo]||s.tipo}</td>
+      <td>$${s.monto.toLocaleString()}</td>
+      <td><span class="status-badge status-${s.estado}">${{approved:'Aprobado',rejected:'Rechazado',pending:'En Revisión'}[s.estado]}</span></td>
+      <td>${s.fecha}</td>
+    </tr>`).join('');
+}
+
+// ─── ADMIN — MÉTRICAS BASE ───────────────────────────
+function cargarDatosAdmin() {
+  const t = db.solicitudes.length;
+  const p = db.solicitudes.filter(s => s.estado === 'pending').length;
+  const a = db.solicitudes.filter(s => s.estado === 'approved').length;
+  const r = db.solicitudes.filter(s => s.estado === 'rejected').length;
+  const m = db.solicitudes.filter(s => s.estado === 'approved').reduce((acc,s) => acc + s.monto, 0);
+  const tasa = t > 0 ? Math.round(a/t*100) : 0;
+
+  document.getElementById('admin-total').textContent      = (500 + t).toLocaleString();
+  document.getElementById('admin-pendientes').textContent = p;
+  document.getElementById('admin-aprobadas').textContent  = (310 + a);
+  document.getElementById('admin-rechazadas').textContent = (175 + r);
+  document.getElementById('admin-monto').textContent      = '$' + (m + 15600000).toLocaleString();
+  document.getElementById('admin-tasa').textContent       = (tasa || 64) + '%';
+}
+
+// ─── ADMIN — PANEL INTELIGENCIA OPERATIVA ────────────
+function calcRiesgo(sol) {
+  const ratio = (sol.monto / sol.plazo) / sol.ingreso;
+  if (ratio < 0.30) return { nivel:'Bajo',  clase:'risk-low', pct: Math.round(ratio*100), color:'#10b981' };
+  if (ratio < 0.50) return { nivel:'Medio', clase:'risk-med', pct: Math.round(ratio*100), color:'#f59e0b' };
+  return               { nivel:'Alto',  clase:'risk-high', pct: Math.min(Math.round(ratio*100),99), color:'#ef4444' };
+}
+
+function renderScoring() {
+  const wrap = document.getElementById('risk-wrap');
+  const sols = db.solicitudes.slice(-10);
+  if (!sols.length) {
+    wrap.innerHTML = '<div class="empty-state">Las solicitudes aparecerán aquí con su nivel de riesgo calculado automáticamente al ser enviadas por el cliente.</div>';
+    return;
+  }
+  const TIPO = {personal:'Personal',automotriz:'Automotriz',hipotecario:'Hipotecario',tarjeta:'Tarjeta'};
+  wrap.innerHTML = `
+    <table class="score-table">
+      <thead><tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Monto</th><th>Riesgo</th><th>Ratio D/I</th></tr></thead>
+      <tbody>
+        ${sols.map(s => {
+          const r = calcRiesgo(s);
+          return `<tr>
+            <td style="color:var(--accent);font-weight:600">${s.id}</td>
+            <td>${s.nombre.split(' ')[0]}</td>
+            <td>${TIPO[s.tipo]||s.tipo}</td>
+            <td>$${s.monto.toLocaleString()}</td>
+            <td>
+              <span class="risk-pill ${r.clase}">${r.nivel}</span>
+              <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${r.pct}%;background:${r.color}"></div></div>
+            </td>
+            <td style="font-size:.78rem;color:var(--text-secondary)">${r.pct}%</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    <p style="font-size:.68rem;color:var(--text-secondary);margin-top:.75rem">Scoring: ratio Pago Mensual / Ingreso. &lt;30% Bajo · 30-50% Medio · &gt;50% Alto</p>`;
+}
+
+function renderFunnel() {
+  const t = db.solicitudes.length;
+  const BASE = 500;
+  const recibidas  = BASE + t;
+  const procesadas = Math.round(recibidas * 0.97);
+  const pendientes = db.solicitudes.filter(s => s.estado === 'pending').length + 3;
+  const aprobadas  = 310 + db.solicitudes.filter(s => s.estado === 'approved').length;
+  const rechazadas = 175 + db.solicitudes.filter(s => s.estado === 'rejected').length;
+
+  const pct = v => Math.max(5, Math.round(v / recibidas * 100));
+
+  document.getElementById('ff-recibidas').style.width  = '100%';
+  document.getElementById('fn-recibidas').textContent  = recibidas.toLocaleString();
+  document.getElementById('ff-procesadas').style.width = pct(procesadas) + '%';
+  document.getElementById('fn-procesadas').textContent = procesadas.toLocaleString();
+  document.getElementById('ff-revision').style.width   = pct(pendientes) + '%';
+  document.getElementById('fn-revision').textContent   = pendientes;
+  document.getElementById('ff-aprobadas').style.width  = pct(aprobadas) + '%';
+  document.getElementById('fn-aprobadas').textContent  = aprobadas.toLocaleString();
+  document.getElementById('ff-rechazadas').style.width = pct(rechazadas) + '%';
+  document.getElementById('fn-rechazadas').textContent = rechazadas.toLocaleString();
+}
+
+function renderROI() {
+  const t = db.solicitudes.length;
+  const procesadas = 500 + t;
+  document.getElementById('roi-procesadas').textContent = procesadas.toLocaleString();
+}
+
+function renderHeatmap() {
+  const grid = document.getElementById('heatmap-grid');
+  if (!grid) return;
+  const maxVal = Math.max(...HM_DATA.flat());
+  grid.innerHTML = '';
+  HM_HORAS.forEach((hora, hi) => {
+    const col = document.createElement('div');
+    col.className = 'heatmap-col';
+    HM_DIAS.forEach((dia, di) => {
+      const val = HM_DATA[hi][di];
+      const intensity = val / maxVal;
+      const cell = document.createElement('div');
+      cell.className = 'hmap-cell';
+      cell.style.background = `rgba(0,212,255,${0.04 + intensity * 0.88})`;
+      cell.setAttribute('data-tip', `${dia} ${hora}: ${val} solicitudes`);
+      col.appendChild(cell);
+    });
+    const lbl = document.createElement('div');
+    lbl.className = 'hmap-lbl';
+    lbl.textContent = hora;
+    col.appendChild(lbl);
+    grid.appendChild(col);
+  });
+}
+
+function renderIntelPanel() {
+  renderROI();
+  renderScoring();
+  renderFunnel();
+  renderHeatmap();
+}
+
+// ─── ADMIN — GESTIÓN SOLICITUDES ─────────────────────
+function cargarSolicitudesAdmin() {
+  const tbody  = document.getElementById('admin-sol-body');
+  const filtro = document.getElementById('admin-filter').value;
+  let sols = db.solicitudes;
+  if (filtro) sols = sols.filter(s => s.estado === filtro);
+  if (!sols.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center">No hay solicitudes con ese filtro</td></tr>'; return;
+  }
+  const TIPO = {personal:'Personal',automotriz:'Automotriz',hipotecario:'Hipotecario',tarjeta:'Tarjeta'};
+  tbody.innerHTML = sols.map(s => {
+    const r = calcRiesgo(s);
+    return `<tr>
+      <td><strong style="color:var(--accent)">${s.id}</strong></td>
+      <td>${s.nombre}</td>
+      <td>${TIPO[s.tipo]||s.tipo}</td>
+      <td>$${s.monto.toLocaleString()}</td>
+      <td><span class="risk-pill ${r.clase}">${r.nivel}</span></td>
+      <td><span class="status-badge status-${s.estado}">${{approved:'Aprobado',rejected:'Rechazado',pending:'En Revisión'}[s.estado]}</span></td>
+      <td>${s.estado==='pending'?`<button class="btn btn-primary" onclick="abrirModal('${s.id}')" style="padding:.35rem .875rem;font-size:.78rem">Revisar</button>`:'-'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function cargarClientesAdmin() {
+  const tbody = document.getElementById('admin-cli-body');
+  const map = {};
+  db.solicitudes.forEach(s => {
+    if (!map[s.cliente]) map[s.cliente] = { nombre:s.nombre, email:s.cliente, tel:s.telefono, total:0, aprobadas:0, monto:0 };
+    map[s.cliente].total++;
+    if (s.estado === 'approved') { map[s.cliente].aprobadas++; map[s.cliente].monto += s.monto; }
+  });
+  const list = Object.values(map);
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center">Sin clientes registrados</td></tr>'; return; }
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td><strong>${c.nombre}</strong></td>
+      <td>${c.email}</td>
+      <td>${c.tel}</td>
+      <td>${c.total}</td>
+      <td>${c.aprobadas}</td>
+      <td>$${c.monto.toLocaleString()}</td>
+    </tr>`).join('');
+}
+
+function abrirModal(id) {
+  const s = db.solicitudes.find(x => x.id === id);
+  const r = calcRiesgo(s);
+  const TIPO = {personal:'Personal',automotriz:'Automotriz',hipotecario:'Hipotecario',tarjeta:'Tarjeta'};
+  document.getElementById('modalTitle').textContent = `Solicitud ${s.id}`;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-row"><span>Cliente</span><span>${s.nombre}</span></div>
+    <div class="modal-row"><span>Correo</span><span>${s.cliente}</span></div>
+    <div class="modal-row"><span>Teléfono</span><span>${s.telefono}</span></div>
+    <div class="modal-row"><span>Tipo de Crédito</span><span>${TIPO[s.tipo]||s.tipo}</span></div>
+    <div class="modal-row"><span>Monto Solicitado</span><span>$${s.monto.toLocaleString()}</span></div>
+    <div class="modal-row"><span>Plazo</span><span>${s.plazo} meses</span></div>
+    <div class="modal-row"><span>Ingreso Mensual</span><span>$${s.ingreso.toLocaleString()}</span></div>
+    <div class="modal-row"><span>Pago Mensual Estimado</span><span>$${Math.round(s.monto/s.plazo).toLocaleString()}</span></div>
+    <div class="modal-row"><span>Nivel de Riesgo</span><span><span class="risk-pill ${r.clase}">${r.nivel}</span></span></div>
+    <div class="modal-row"><span>Ratio Deuda / Ingreso</span><span>${r.pct}%</span></div>
+    <div class="modal-row"><span>Evaluación</span><span>${s.evaluacion}</span></div>`;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn btn-approve" onclick="resolverSolicitud('${id}','approved')">Aprobar</button>
+    <button class="btn btn-reject"  onclick="resolverSolicitud('${id}','rejected')">Rechazar</button>
+    <button class="btn btn-secondary" onclick="closeModal()">Cerrar</button>`;
+  document.getElementById('solicitudModal').classList.add('active');
+}
+
+function resolverSolicitud(id, estado) {
+  const s = db.solicitudes.find(x => x.id === id);
+  s.estado = estado;
+  closeModal();
+  showNotification(`Solicitud ${id} ${estado === 'approved' ? 'aprobada' : 'rechazada'}`, estado === 'approved' ? 'success' : 'error');
+  cargarDatosAdmin();
+  cargarSolicitudesAdmin();
+  renderIntelPanel();
+}
+
+function closeModal() {
+  document.getElementById('solicitudModal').classList.remove('active');
+}
+
+// ─── SIMULADOR ───────────────────────────────────────
+function updateSimulator() {
+  const monto    = parseFloat(document.getElementById('sim-monto').value);
+  const plazo    = parseInt(document.getElementById('sim-plazo').value);
+  const tasaA    = parseFloat(document.getElementById('sim-tasa').value);
+  const comPct   = parseFloat(document.getElementById('sim-comision').value);
+
+  document.getElementById('sim-monto-d').textContent    = monto.toLocaleString();
+  document.getElementById('sim-plazo-d').textContent    = plazo;
+  document.getElementById('sim-tasa-d').textContent     = tasaA.toFixed(1);
+  document.getElementById('sim-comision-d').textContent = comPct.toFixed(1);
+
+  const com   = monto * comPct / 100;
+  const total = monto + com;
+  const tm    = tasaA / 100 / 12;
+  const pago  = tm === 0 ? total / plazo : total * (tm * Math.pow(1+tm,plazo)) / (Math.pow(1+tm,plazo)-1);
+  const pagoTotal = pago * plazo;
+  const interes   = pagoTotal - total;
+
+  document.getElementById('r-monto').textContent    = monto.toLocaleString('es-MX',{maximumFractionDigits:0});
+  document.getElementById('r-comision').textContent = com.toLocaleString('es-MX',{maximumFractionDigits:0});
+  document.getElementById('r-total').textContent    = total.toLocaleString('es-MX',{maximumFractionDigits:0});
+  document.getElementById('r-pago').textContent     = pago.toLocaleString('es-MX',{maximumFractionDigits:0});
+  document.getElementById('r-interes').textContent  = interes.toLocaleString('es-MX',{maximumFractionDigits:0});
+  document.getElementById('r-costo').textContent    = pagoTotal.toLocaleString('es-MX',{maximumFractionDigits:0});
+
+  const ratioIngreso = (pago / 45000) * 100;
+  document.getElementById('r-consejo').textContent =
+    ratioIngreso > 50 ? 'El pago mensual supera el 50% del ingreso promedio. Se recomienda aumentar el plazo o reducir el monto.' :
+    ratioIngreso > 30 ? 'Crédito accesible para perfil financiero estándar.' :
+    'Excelente relación monto-plazo. El pago mensual es cómodo para el perfil promedio.';
+}
+
+// ─── DOC UPLOAD ──────────────────────────────────────
+function handleDocUpload(input, cardId, statusId) {
+  const card   = document.getElementById(cardId);
+  const status = document.getElementById(statusId);
+  if (input.files && input.files[0]) {
+    const f = input.files[0];
+    if (f.size > 5 * 1024 * 1024) {
+      status.className = 'doc-status';
+      status.textContent = 'Archivo excede el limite de 5 MB';
+      input.value = '';
+      card.classList.remove('uploaded');
+      return;
+    }
+    card.classList.add('uploaded');
+    status.className = 'doc-status ok';
+    status.textContent = 'Cargado: ' + f.name;
+  } else {
+    card.classList.remove('uploaded');
+    status.className = 'doc-status';
+    status.textContent = 'Sin archivo seleccionado';
+  }
+}
+
+// ─── NOTIFICACIÓN ────────────────────────────────────
+function showNotification(msg, type) {
+  const n = document.getElementById('notification');
+  n.textContent = msg;
+  n.className = `notification ${type}`;
+  setTimeout(() => n.classList.add('hidden'), 3500);
+}
+</script>
+</body>
+</html>
